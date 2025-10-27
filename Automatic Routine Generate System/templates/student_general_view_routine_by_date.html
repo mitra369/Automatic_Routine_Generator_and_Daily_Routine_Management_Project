@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Students pannel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        th {
+            border: 1px solid white;
+            padding: 5px;
+            vertical-align: middle;
+            background-color: black;
+            color: white;
+        }
+
+        td {
+            border: 1px solid black;
+            padding: 5px;
+            vertical-align: middle;
+        }
+
+        .break {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Status-based styles */
+        .canceled {
+            background-color: chartreuse !important;
+        }
+
+        .rescheduled {
+            background-color: yellow !important;
+        }
+
+        .added {
+            background-color: rgba(255, 0, 0, 0.500) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <input type="checkbox" id="nav-toggle">
+    <div class="slidebar">
+        <div class="slidebar-brand">
+            <h2>Students pannel</h2>
+        </div>
+
+        <div class="slidebar-manu">
+            <ul>
+                <li>
+                    <a href="{{url_for('student_general_view_routine')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('student_general_view_routine_by_date')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine by Date</span></a>
+                </li>
+
+                <li>
+                    <a href="{{url_for('student_general_notice')}}" id="s2"><span><i
+                                class="fa-sharp fa-solid fa-bell"></i></span>
+                        <span>Notice Board</span></a>
+                </li>
+
+            </ul>
+
+            <ul class="Special">
+
+                <li>
+                    <a href="{{url_for('logout')}}"><span><i class="fa fa-sign-out"></i></span>
+                        <span>Log Out</span> </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="main-content">
+        <header>
+            <h1 class="menu">
+                <label for="nav-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </label>
+            </h1>
+
+
+            <div class="logo">
+                <img src="{{url_for('static', filename='uploads/logo.jpg')}}" width="70px" height="70px" alt="">
+            </div>
+            <div>
+                <h1>Jashore University of Science and Technology</h1>
+            </div>
+
+            <div class="icon">
+
+                <a class="edt" href="{{url_for('edit_profile')}}"><img
+                        src="{{url_for('static', filename='uploads/'~photo)}}" width="40px" height="40px"
+                        style="border-radius: 50%; object-fit: cover; border: 2px solid #000;" alt="">
+
+                </a>
+            </div>
+            
+        </header>
+        <main>
+            <h2>Select a Date to View Routine</h2><br>
+
+            <label for="datePicker">Select Date: </label>
+            <input type="date" id="datePicker">
+
+            <table id="routineTable">
+                <thead>
+                    <tr>
+                        <th>Day</th>
+                        <th>Session</th>
+                        <th>9:20-10:20</th>
+                        <th>10:20-11:20</th>
+                        <th>11:20-12:20</th>
+                        <th>12:20-1:20</th>
+                        <th>1:20-2:00</th>
+                        <th>2:00-3:00</th>
+                        <th>3:00-4:00</th>
+                        <th>4:00-5:00</th>
+                    </tr>
+                </thead>
+                <tbody id="routineBody" class="hidden"></tbody>
+            </table>
+
+            <script>
+                document.getElementById("datePicker").addEventListener("change", function () {
+                    let selectedDate = this.value;
+
+                    if (selectedDate) {
+                        fetch(`/get_routine_by_date?date=${selectedDate}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                let routineBody = document.getElementById("routineBody");
+                                routineBody.innerHTML = ""; // Clear previous content
+
+                                if (data.length > 0) {
+                                    routineBody.classList.remove("hidden");
+
+                                    let firstSession = true;
+                                    let dayName = data[0].day;
+                                    let rowspanValue = data.length;
+
+                                    data.forEach((session, index) => {
+                                        let row = `<tr>`;
+
+                                        if (firstSession) {
+                                            row += `<td rowspan="${rowspanValue}">${dayName}</td>`;
+                                            firstSession = false;
+                                        }
+
+                                        row += `<td>${session.session}</td>`;
+
+                                        // Loop through periods 1-4
+                                        row += `${[1, 2, 3, 4].map(period => {
+                                            let cellContent = session.periods[period] || ''; // Ensure empty cell remains blank
+                                            let statusClass = session.statuses?.[period] || '';
+
+                                            return `<td class="${statusClass}">${cellContent}</td>`;
+                                        }).join('')}`;
+
+                                        // Show "Break" only for the first session and apply rowspan
+                                        if (index === 0) {
+                                            row += `<td class="break" rowspan="${rowspanValue}">Break</td>`;
+                                        }
+
+                                        // Loop through periods 5-7
+                                        row += `${[5, 6, 7].map(period => {
+                                            let cellContent = session.periods[period] || ''; // Ensure empty cell remains blank
+                                            let statusClass = session.statuses?.[period] || '';
+
+                                            return `<td class="${statusClass}">${cellContent}</td>`;
+                                        }).join('')}`;
+
+                                        row += `</tr>`;
+                                        routineBody.innerHTML += row;
+                                    });
+                                } else {
+                                    routineBody.classList.add("hidden");
+                                    alert("No routine available for this date!");
+                                }
+                            })
+                            .catch(error => console.error("Error fetching routine:", error));
+                    }
+                });
+            </script>
+
+    </div>
+
+    <div>
+    </div>
+
+</body>
+
+</html>

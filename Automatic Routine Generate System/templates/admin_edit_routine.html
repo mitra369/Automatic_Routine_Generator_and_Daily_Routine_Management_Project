@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Admin pannel</title>
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        .Gt {
+            font-size: 20px;
+            margin-left: 40px;
+            display: none;
+        }
+
+        .GR:hover .Gt {
+            display: block;
+        }
+
+        .obj {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            margin-top: 50px;
+            /* font-size: 10px; */
+        }
+
+        th {
+            border: 1px solid white;
+            padding: 5px;
+            vertical-align: middle;
+            background-color: black;
+            color: white;
+        }
+
+        td {
+            border: 1px solid black;
+            padding: 5px;
+            vertical-align: middle;
+        }
+
+        .break {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+
+        .break2 {
+            background-color: #7e7b7b;
+        }
+
+
+        .edit-button {
+            display: none;
+            background-color: green;
+            color: white;
+            border: none;
+            padding: 3px 12px;
+            border-radius: 5px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        
+
+
+        .box-content {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            line-height: 1.3;
+            position: relative;
+            padding-bottom: 25px;
+        }
+
+        .box-content:hover .edit-button {
+            display: inline-block;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <input type="checkbox" id="nav-toggle">
+    <div class="slidebar">
+        <div class="slidebar-brand">
+            <h2>Admin pannel</h2>
+        </div>
+
+        <div class="slidebar-manu">
+            <ul>
+                <li>
+                    <a href="{{url_for('admin_view_routine')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_view_routine_by_date')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine by date</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_account_confirmation')}}" id="s2"><span><i
+                                class='fas fa-users'></i></span>
+                        <span>Account Confirmation</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_teacher_id')}}" id="s2"><span><i class="fas fa-user-tag"></i></span>
+                        <span>Add Teacher's Id</span></a>
+                </li>
+                <div>
+                    <li>
+                        <a href="{{url_for('admin_generate_routine')}}" id="s3"><span><i
+                                    class="fa-solid fa-pen-to-square"></i></span>
+                            <span>Generate Routine</span></a>
+                    </li>
+                </div>
+                <li>
+                    <a href="{{url_for('admin_notice')}}" id="s4"><span><i class="fa-sharp fa-solid fa-bell"></i></span>
+                        <span>Notice Board</span></a>
+                </li>
+
+            </ul>
+
+            <ul class="Special">
+
+                <li>
+                    <a href="{{url_for('logout')}}"><span><i class="fa fa-sign-out"></i></span>
+                        <span>Log Out</span> </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="main-content">
+        <header>
+            <h1 class="menu">
+                <label for="nav-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </label>
+            </h1>
+
+
+            <div class="logo">
+                <img src="{{url_for('static', filename='uploads/logo.jpg')}}" width="70px" height="70px" alt="">
+            </div>
+            <div>
+                <h1>Jashore University of Science and Technology</h1>
+            </div>
+
+            <div class="icon">
+
+                <a class="edt" href="{{url_for('edit_profile')}}"><img
+                        src="{{url_for('static', filename='uploads/'~photo)}}" width="40px" height="40px"
+                        style="border-radius: 50%; object-fit: cover; border: 2px solid #000;" alt="">
+
+                </a>
+            </div>
+            
+        </header>
+
+
+        <main>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <ul>
+                {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% endwith %}
+
+            <div>
+
+                <a href="{{url_for('admin_view_routine')}}">
+                    <button
+                        style="padding: 10px 20px; font-size: 20px; cursor: pointer; background-color: rgb(0, 0, 0); color: white;  border-radius: 5px;">Back</button>
+                </a>
+            </div>
+
+            <h2 class="obj">Class Routine</h2>
+            <table>
+                <tr>
+                    <th>Day</th>
+                    <th>Session</th>
+                    <th>9:20-10:20</th>
+                    <th>10:20-11:20</th>
+                    <th>11:20-12:20</th>
+                    <th>12:20-1:20</th>
+                    <th colspan="1">1:20-2:00</th>
+                    <th>2:00-3:00</th>
+                    <th>3:00-4:00</th>
+                    <th>4:00-5:00</th>
+                </tr>
+
+                {% for day in ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday"] %}
+                {% for session in unique_sessions %}
+                <tr>
+                    {% if loop.index == 1 %}
+                    <td rowspan="{{ unique_sessions|length }}">{{ day }}</td>
+                    {% endif %}
+                    <td>{{ session }}</td>
+
+
+                    {% for period in range(1, 5) %}
+                    <td>
+                        <div class="box-content">
+                            {% for routine in routines %}
+                            {% if routine.day == day and routine.period == period and routine.session == session %}
+                            <strong>{{ routine.course_code }}</strong><br>
+                            <!-- {{ routine.course_name }}<br> -->
+                            {{ routine.teacher }}<br>
+                            Room: {{ routine.class_room }}<br>
+                            <a href="{{ url_for('admin_edit_routine_value', routine_id=routine.id) }}" class="edit-button">Edit</a>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </td>
+                    {% endfor %}
+
+
+                    {% if loop.index == 1 %}
+                    <td class="break" rowspan="{{ unique_sessions|length }}">Break</td>
+                    {% endif %}
+
+
+                    {% for period in range(5, 8) %}
+                    <td>
+                        <div class="box-content">
+                            {% for routine in routines %}
+                            {% if routine.day == day and routine.period == period and routine.session == session %}
+                            <strong>{{ routine.course_code }}</strong><br>
+                            <!-- {{ routine.course_name }}<br> -->
+                            {{ routine.teacher }}<br>
+                            Room: {{ routine.class_room }}<br>
+                            <a href="{{ url_for('admin_edit_routine_value', routine_id=routine.id) }}" class="edit-button">Edit</a>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+                <tr>
+                    <td colspan="10" class="break2"></td>
+                </tr>
+                {% endfor %}
+            </table>
+        </main>
+
+    </div>
+
+    <div>
+    </div>
+
+</body>
+
+</html>

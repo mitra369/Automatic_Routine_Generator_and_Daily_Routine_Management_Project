@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Lab</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Admin pannel</title>
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"> -->
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        .st {
+            margin-top: 100px;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 10px gray;
+            margin-left: 350px;
+            margin-right: 350px;
+        }
+
+        .btn {
+            background-color: green;
+            color: white;
+            font-size: 20px;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .fm {
+            width: 300px;
+        }
+    </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <input type="checkbox" id="nav-toggle">
+    <div class="slidebar">
+        <div class="slidebar-brand">
+            <h2>Admin pannel</h2>
+        </div>
+
+        <div class="slidebar-manu">
+            <ul>
+                <li>
+                    <a href="{{url_for('admin_view_routine')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_account_confirmation')}}" id="s2"><span><i
+                                class='fas fa-users'></i></span>
+                        <span>Account Confirmation</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_teacher_id')}}" id="s2"><span><i class="fas fa-user-tag"></i></span>
+                        <span>Add Teacher's Id</span></a>
+                </li>
+                <div>
+                    <li>
+                        <a href="{{url_for('admin_generate_routine')}}" id="s3"><span><i
+                                    class="fa-solid fa-pen-to-square"></i></span>
+                            <span>Generate Routine</span></a>
+                    </li>
+                </div>
+                <li>
+                    <a href="{{url_for('admin_notice')}}" id="s4"><span><i class="fa-sharp fa-solid fa-bell"></i></span>
+                        <span>Notice Board</span></a>
+                </li>
+
+            </ul>
+
+            <ul class="Special">
+
+                <li>
+                    <a href="{{url_for('logout')}}"><span><i class="fa fa-sign-out"></i></span>
+                        <span>Log Out</span> </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="main-content">
+        <header>
+            <h1 class="menu">
+                <label for="nav-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </label>
+            </h1>
+
+
+            <div class="logo">
+                <img src="{{url_for('static', filename='uploads/logo.jpg')}}" width="70px" height="70px" alt="">
+            </div>
+            <div>
+                <h1>Jashore University of Science and Technology</h1>
+            </div>
+
+            <div class="icon">
+
+                <a class="edt" href="{{url_for('edit_profile')}}"><img
+                        src="{{url_for('static', filename='uploads/'~photo)}}" width="40px" height="40px"
+                        style="border-radius: 50%; object-fit: cover; border: 2px solid #000;" alt="">
+
+                </a>
+            </div>
+            
+        </header>
+
+
+
+
+
+        <main>
+            <div>
+
+                <a href="{{url_for('admin_generate_routine')}}">
+                    <button
+                        style="padding: 10px 20px; font-size: 20px; cursor: pointer; background-color: rgb(0, 0, 0); color: white;  border-radius: 5px;">Back</button>
+                </a>
+            </div>
+
+            <form method="POST" action="{{ url_for('edit_lab', lab_id=lab.id) }}">
+                <div class="st">
+                    <div>
+                        <label for="course_code" class="form-label">Course Code</label>
+                        <br>
+                        <input type="text" name="course_code" id="course_code" class="fm" placeholder="Course Code"
+                            value="{{ lab.course_code }}" readonly>
+                        <br><br>
+                    </div>
+
+                    <div>
+                        <label for="course_name" id="course_name" class="form-label">Course Name</label>
+                        <br>
+                        <input type="text" name="course_name" id="course_name" class="fm" placeholder="Course Name"
+                            value="{{ lab.course_name }}" required>
+                        <br><br>
+                    </div>
+
+
+                    <div>
+                        <label for="assign_session">Session</label><br>
+                        <select class="form-control" name="assign_session" id="assign_session" required>
+                            <option value="" disabled>Select Session</option>
+                            {% for session in ["19-20", "20-21", "21-22", "22-23", "23-24"] %}
+                            <option value="{{ session }}" {% if lab.assign_session==session %}selected{% endif %}>
+                                {{ session }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <br><br>
+                    </div>
+
+                    <!-- Assign Teacher Dropdown (Hardcoded) -->
+                    <div>
+                        <label for="assign_teacher">Assign Teacher</label><br>
+                        <select class="form-control" name="assign_teacher" id="assign_teacher" required>
+                            <option value="" disabled>Select Teacher</option>
+                            {% for teacher in [
+                            "Dr. Syed Md. Galib", "Dr Md Asif Nashiry", "Dr. Md. Alam Hossain",
+                            "Md Kamrul Islam", "Engr. Md. Arif Rahman", "Nazmul Hossain",
+                            "MD AL AMIN", "Mohammad Nowsin Amin Sheikh", "Md. Yasir Arafat",
+                            "Monishanker Halder", "Jannatul Ferdush", "Dr. Md. Nasim Adnan",
+                            "Shauli Sarmin Sumi", "Md. Shafiuzzaman", "Atish Kumar Dipongkor",
+                            "Romana Rahman Ema", "Mr. Mostafijur Rahman Akhond", "Mustain Billah",
+                            "Dr. A F M Shahab Uddin", "Sk. Shalauddin Kabir", "Abu Rafe Md Jamil",
+                            "S M Ariful Hoque", "Jubayer Al Mahmud", "EX"
+                            ] %}
+                            <option value="{{ teacher }}" {% if lab.assign_teacher==teacher %}selected{% endif %}>
+                                {{ teacher }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <br><br>
+                    </div>
+
+                    <!-- Assign Class Room Dropdown (Hardcoded) -->
+                    <div>
+                        <label for="class_room">Assign Class Room</label><br>
+                        <select class="form-control" name="class_room" id="class_room" required>
+                            <option value="" disabled>Select Room</option>
+                            {% for room in ["201", "203", "203(b)", "233", "234", "120", "440", "EX"] %}
+                            <option value="{{ room }}" {% if lab.class_room==room %}selected{% endif %}>
+                                {{ room }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <br><br>
+                    </div>
+
+                    <button type="submit" class="btn">Update Lab</button>
+
+                </div>
+            </form>
+
+        </main>
+        <!-- <a href="{{ url_for('admin_generate_routine') }}">Back to Routine</a> -->
+
+</body>
+
+</html>

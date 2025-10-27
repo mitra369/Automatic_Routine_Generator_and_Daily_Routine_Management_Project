@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Teacher pannel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-size: 14px;
+            margin-top: 20px;
+        }
+
+        th {
+            border: 1px solid white;
+            padding: 5px;
+            vertical-align: middle;
+            background-color: black;
+            color: white;
+        }
+
+        td {
+            border: 1px solid black;
+            padding: 5px;
+            vertical-align: middle;
+        }
+
+        .break {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Status-based styles */
+        .canceled {
+            background-color: chartreuse !important;
+        }
+
+        .rescheduled {
+            background-color: yellow !important;
+        }
+
+        .added {
+            background-color: rgba(255, 0, 0, 0.500) !important;
+        }
+    </style>
+</head>
+
+<body>
+    <input type="checkbox" id="nav-toggle">
+    <div class="slidebar">
+        <div class="slidebar-brand">
+            <h2>Teacher pannel</h2>
+        </div>
+
+        <div class="slidebar-manu">
+            <ul>
+                <li>
+                    <a href="{{url_for('teacher_view_routine')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher_view_routine_by_date')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine by Date</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher_reschedul_class')}}" id="s4"><span><i
+                                class="fa-solid fa-pen-to-square"></i></span>
+                        <span>Reschedule Class</span></a>
+                </li>
+
+                <li>
+                    <a href="{{url_for('teacher_cancel_class')}}" id="s2"><span><i
+                                class="fa fa-close"></i></span>
+                        <span>Cancel Class</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher_accept_requested')}}" id="s2"><span><i
+                                class="fa fa-check-square"></i></span>
+                        <span>Accept Requested</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher_update_status')}}" id="s2"><span><i
+                                class="fa fa-refresh"></i></span>
+                        <span>Update Status</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('teacher_notice')}}" id="s3"><span><i
+                                class="fa-sharp fa-solid fa-bell"></i></span>
+                        <span>Notice Board</span></a>
+                </li>
+
+            </ul>
+
+            <ul class="Special">
+
+                <li>
+                    <a href="{{url_for('logout')}}"><span><i class="fa fa-sign-out"></i></span>
+                        <span>Log Out</span> </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="main-content">
+        <header>
+            <h1 class="menu">
+                <label for="nav-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </label>
+            </h1>
+
+
+            <div class="logo">
+                <img src="{{url_for('static', filename='uploads/logo.jpg')}}" width="70px" height="70px" alt="">
+            </div>
+            <div>
+                <h1>Jashore University of Science and Technology</h1>
+            </div>
+
+            <div class="icon">
+
+                <a class="edt" href="{{url_for('edit_profile')}}"><img
+                        src="{{url_for('static', filename='uploads/'~photo)}}" width="40px" height="40px"
+                        style="border-radius: 50%; object-fit: cover; border: 2px solid #000;" alt="">
+
+                </a>
+            </div>
+            
+        </header>
+        <main>
+
+            <form action="/teacher_reschedule_class_function" method="POST">
+
+                <h2>Reschedule a Class</h2>
+                <br>
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <ul>
+                    {% for category, message in messages %}
+                    <li class="{{ category }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% endwith %}
+
+
+
+                <br>
+
+                <label for="session">Session:</label>
+                <select class="form-control" name="session" id="session" required>
+                    <option value="" disabled selected>Select Session</option>
+                    <option value="19-20">19-20</option>
+                    <option value="20-21">20-21</option>
+                    <option value="21-22">21-22</option>
+                    <option value="22-23">22-23</option>
+                </select>
+
+                <br><br>
+
+                <label for="old_date">Old Date:</label>
+                <input type="date" name="old_date" id="old_date" required>
+
+                <!-- Routine for Old Date -->
+                <div id="old_routine_container" class="hidden">
+
+                    <table id="old_routine">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Session</th>
+                                <th>9:20-10:20</th>
+                                <th>10:20-11:20</th>
+                                <th>11:20-12:20</th>
+                                <th>12:20-1:20</th>
+                                <th>1:20-2:00</th>
+                                <th>2:00-3:00</th>
+                                <th>3:00-4:00</th>
+                                <th>4:00-5:00</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <br><br>
+
+                <label for="old_period">Old Period:</label>
+                <select name="old_period" id="old_period" required>
+                    <option value="1">9:20 - 10:20</option>
+                    <option value="2">10:20 - 11:20</option>
+                    <option value="3">11:20 - 12:20</option>
+                    <option value="4">12:20 - 1:20</option>
+                    <option value="5">2:00 - 3:00</option>
+                    <option value="6">3:00 - 4:00</option>
+                    <option value="7">4:00 - 5:00</option>
+                </select>
+
+                <br><br>
+
+                <label for="new_date">New Date:</label>
+                <input type="date" name="new_date" id="new_date" required>
+
+                <!-- Routine for New Date -->
+                <div id="new_routine_container" class="hidden">
+
+                    <table id="new_routine">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Session</th>
+                                <th>9:20-10:20</th>
+                                <th>10:20-11:20</th>
+                                <th>11:20-12:20</th>
+                                <th>12:20-1:20</th>
+                                <th>1:20-2:00</th>
+                                <th>2:00-3:00</th>
+                                <th>3:00-4:00</th>
+                                <th>4:00-5:00</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <br><br>
+
+                <label for="new_period">New Period:</label>
+                <select name="new_period" id="new_period" required>
+                    <option value="1">9:20 - 10:20</option>
+                    <option value="2">10:20 - 11:20</option>
+                    <option value="3">11:20 - 12:20</option>
+                    <option value="4">12:20 - 1:20</option>
+                    <option value="5">2:00 - 3:00</option>
+                    <option value="6">3:00 - 4:00</option>
+                    <option value="7">4:00 - 5:00</option>
+                </select>
+
+                <br><br>
+
+                <label for="reschedule_description">Reason for Rescheduling:</label><br><br>
+                <textarea name="reschedule_description" id="reschedule_description" rows="6" cols="50"
+                    placeholder="Enter reason for rescheduling"></textarea>
+                <br><br>
+
+
+                <button type="submit">Reschedule Class</button>
+            </form>
+        </main>
+
+        <script>
+            function fetchRoutine(date, containerId, tableId) {
+                if (!date) return;
+
+                fetch(`/get_routine_by_date?date=${date}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        let container = document.getElementById(containerId);
+                        let tbody = document.getElementById(tableId).querySelector("tbody");
+                        tbody.innerHTML = "";
+
+                        if (data.length === 0) {
+                            tbody.innerHTML = "<tr><td colspan='10' class='error-message'>No routine available</td></tr>";
+                            container.classList.remove("hidden");
+                            return;
+                        }
+
+                        container.classList.remove("hidden");
+
+                        let firstSession = true;
+                        let dayName = data[0].day;
+                        let rowspanValue = data.length;
+
+                        data.forEach((session, index) => {
+                            let row = `<tr>`;
+
+                            if (firstSession) {
+                                row += `<td rowspan="${rowspanValue}">${dayName}</td>`;
+                                firstSession = false;
+                            }
+
+                            row += `<td>${session.session}</td>`;
+
+                            row += `${[1, 2, 3, 4].map(period => {
+                                let cellContent = session.periods[period] || '';
+                                let statusClass = session.statuses?.[period] || '';
+                                return `<td class="${statusClass}">${cellContent}</td>`;
+                            }).join('')}`;
+
+                            if (index === 0) {
+                                row += `<td class="break" rowspan="${rowspanValue}">Break</td>`;
+                            }
+
+                            row += `${[5, 6, 7].map(period => {
+                                let cellContent = session.periods[period] || '';
+                                let statusClass = session.statuses?.[period] || '';
+                                return `<td class="${statusClass}">${cellContent}</td>`;
+                            }).join('')}`;
+
+                            row += `</tr>`;
+                            tbody.innerHTML += row;
+                        });
+                    });
+            }
+
+            document.getElementById("old_date").addEventListener("change", function () {
+                fetchRoutine(this.value, "old_routine_container", "old_routine");
+            });
+
+            document.getElementById("new_date").addEventListener("change", function () {
+                fetchRoutine(this.value, "new_routine_container", "new_routine");
+            });
+        </script>
+
+    </div>
+
+</body>
+
+</html>

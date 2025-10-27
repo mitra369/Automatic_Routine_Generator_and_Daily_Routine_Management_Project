@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Admin pannel</title>
+    <link rel="stylesheet" href="Style.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"> -->
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        th {
+            border: 1px solid white;
+            padding: 5px;
+            vertical-align: middle;
+            background-color: black;
+            color: white;
+        }
+
+        td {
+            border: 1px solid black;
+            padding: 5px;
+            vertical-align: middle;
+        }
+
+        .break {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+
+        .box-content {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            line-height: 1.3;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+
+        .Notice {
+            margin-top: 100px;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 10px gray;
+            margin-right: 500px;
+        }
+
+        #op {
+            font-size: 40px;
+        }
+
+        .btn {
+            background-color: green;
+            color: white;
+            font-size: 20px;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .btn-1 {
+            background-color: red;
+            color: white;
+            font-size: 20px;
+            padding: 5px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <input type="checkbox" id="nav-toggle">
+    <div class="slidebar">
+        <div class="slidebar-brand">
+            <h2>Admin pannel</h2>
+        </div>
+
+        <div class="slidebar-manu">
+            <ul>
+                <li>
+                    <a href="{{url_for('admin_view_routine')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_view_routine_by_date')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine by date</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_account_confirmation')}}" id="s2"><span><i
+                                class='fas fa-users'></i></span>
+                        <span>Account Confirmation</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_teacher_id')}}" id="s2"><span><i class="fas fa-user-tag"></i></span>
+                        <span>Add Teacher's Id</span></a>
+                </li>
+                <div>
+                    <li>
+                        <a href="{{url_for('admin_generate_routine')}}" id="s3"><span><i
+                                    class="fa-solid fa-pen-to-square"></i></span>
+                            <span>Generate Routine</span></a>
+                    </li>
+                </div>
+                <li>
+                    <a href="{{url_for('admin_notice')}}" id="s4"><span><i class="fa-sharp fa-solid fa-bell"></i></span>
+                        <span>Notice Board</span></a>
+                </li>
+
+            </ul>
+
+            <ul class="Special">
+
+                <li>
+                    <a href="{{url_for('logout')}}"><span><i class="fa fa-sign-out"></i></span>
+                        <span>Log Out</span> </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="main-content">
+        <header>
+            <h1 class="menu">
+                <label for="nav-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </label>
+            </h1>
+
+
+            <div class="logo">
+                <img src="{{url_for('static', filename='uploads/logo.jpg')}}" width="70px" height="70px" alt="">
+            </div>
+            <div>
+                <h1>Jashore University of Science and Technology</h1>
+            </div>
+
+            <div class="icon">
+
+                <a class="edt" href="{{url_for('edit_profile')}}"><img
+                        src="{{url_for('static', filename='uploads/'~photo)}}" width="40px" height="40px"
+                        style="border-radius: 50%; object-fit: cover; border: 2px solid #000;" alt="">
+
+                </a>
+            </div>
+            
+        </header>
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <ul>
+                {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% endwith %}
+
+            <h2 style="text-align: center;">Assign Teachers</h2>
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Email</th>
+                        <th>Position</th>
+                        <th>Name</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user['email'] }}</td>
+                        <td>{{ user['designation'] }}</td>
+                        <td>{{ user['name'] }}</td>
+                        <td>
+                            <!-- Dropdown for selecting a teacher -->
+                            <form method="POST" action="{{ url_for('assign_teacher_id', user_id=user['id']) }}">
+                                <select class="form-control" name="teacher" required>
+                                    <option value="" disabled selected>Select Teacher</option>
+                                    <option value="Dr. Syed Md. Galib">Dr. Syed Md. Galib</option>
+                                    <option value="Dr Md Asif Nashiry">Dr Md Asif Nashiry</option>
+                                    <option value="Dr. Md. Alam Hossain">Dr. Md. Alam Hossain</option>
+                                    <option value="Md Kamrul Islam">Md Kamrul Islam</option>
+                                    <option value="Engr. Md. Arif Rahman">Engr. Md. Arif Rahman</option>
+                                    <option value="Nazmul Hossain">Nazmul Hossain</option>
+                                    <option value="MD AL AMIN">MD AL AMIN</option>
+                                    <option value="Mohammad Nowsin Amin Sheikh">Mohammad Nowsin Amin Sheikh</option>
+                                    <option value="Md. Yasir Arafat">Md. Yasir Arafat</option>
+                                    <option value="Monishanker Halder">Monishanker Halder</option>
+                                    <option value="Jannatul Ferdush">Jannatul Ferdush</option>
+                                    <option value="Dr. Md. Nasim Adnan">Dr. Md. Nasim Adnan</option>
+                                    <option value="Shauli Sarmin Sumi">Shauli Sarmin Sumi</option>
+                                    <option value="Md. Shafiuzzaman">Md. Shafiuzzaman</option>
+                                    <option value="Atish Kumar Dipongkor">Atish Kumar Dipongkor</option>
+                                    <option value="Romana Rahman Ema">Romana Rahman Ema</option>
+                                    <option value="Mr. Mostafijur Rahman Akhond">Mr. Mostafijur Rahman Akhond</option>
+                                    <option value="Mustain Billah">Mustain Billah</option>
+                                    <option value="Dr. A F M Shahab Uddin">Dr. A F M Shahab Uddin</option>
+                                    <option value="Sk. Shalauddin Kabir">Sk. Shalauddin Kabir</option>
+                                    <option value="Abu Rafe Md Jamil">Abu Rafe Md Jamil</option>
+                                    <option value="S M Ariful Hoque">S M Ariful Hoque</option>
+                                    <option value="Jubayer Al Mahmud">Jubayer Al Mahmud</option>
+                                    <option value="EX">EX</option>
+                                </select>
+                                <button type="submit" class="btn">Assign</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </main>
+
+    </div>
+
+
+</body>
+
+</html>

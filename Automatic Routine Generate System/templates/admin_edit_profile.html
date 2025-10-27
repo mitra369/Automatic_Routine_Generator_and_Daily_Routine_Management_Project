@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Admin pannel</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+        integrity="sha512-Kc323vGBEqzTmouAECnVceyQqyqdsSiqLQISBL29aUW4U/M7pSPA/gEUZQqv1cwx4OnYxTxve5UMg5GT6L4JJg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        .action {
+            margin-top: 100px;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 5px 5px 10px gray;
+            margin-left: 350px;
+            margin-right: 350px;
+            background-color: #f9f9f9;
+        }
+
+        .profile-img-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .profile-img-container img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 2px solid #ddd;
+            object-fit: cover;
+        }
+
+        .form-control {
+            margin-bottom: 15px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .custom-file-upload {
+            display: inline-block;
+            padding: 8px 15px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #007bff;
+            color: white;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+    <input type="checkbox" id="nav-toggle">
+    <div class="slidebar">
+        <div class="slidebar-brand">
+            <h2>Admin pannel</h2>
+        </div>
+
+        <div class="slidebar-manu">
+            <ul>
+                <li>
+                    <a href="{{url_for('admin_view_routine')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_view_routine_by_date')}}" id="s1"><span><i
+                                class="fa-solid fa-calendar-days"></i></span>
+                        <span>View Routine by date</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_account_confirmation')}}" id="s2"><span><i
+                                class='fas fa-users'></i></span>
+                        <span>Account Confirmation</span></a>
+                </li>
+                <li>
+                    <a href="{{url_for('admin_teacher_id')}}" id="s2"><span><i class="fas fa-user-tag"></i></span>
+                        <span>Add Teacher's Id</span></a>
+                </li>
+                <div>
+                    <li>
+                        <a href="{{url_for('admin_generate_routine')}}" id="s3"><span><i
+                                    class="fa-solid fa-pen-to-square"></i></span>
+                            <span>Generate Routine</span></a>
+                    </li>
+                </div>
+                <li>
+                    <a href="{{url_for('admin_notice')}}" id="s4"><span><i class="fa-sharp fa-solid fa-bell"></i></span>
+                        <span>Notice Board</span></a>
+                </li>
+
+            </ul>
+
+            <ul class="Special">
+
+                <li>
+                    <a href="{{url_for('logout')}}"><span><i class="fa fa-sign-out"></i></span>
+                        <span>Log Out</span> </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+
+
+    <div class="main-content">
+        <header>
+            <h1 class="menu">
+                <label for="nav-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </label>
+            </h1>
+
+
+            <div class="logo">
+                <img src="{{url_for('static', filename='uploads/logo.jpg')}}" width="70px" height="70px" alt="">
+            </div>
+            <div>
+                <h1>Jashore University of Science and Technology</h1>
+            </div>
+
+            <div class="icon">
+
+                <a class="edt" href="{{url_for('edit_profile')}}"><img
+                        src="{{url_for('static', filename='uploads/'~photo)}}" width="40px" height="40px"
+                        style="border-radius: 50%; object-fit: cover; border: 2px solid #000;" alt="">
+
+                </a>
+            </div>
+        </header>
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <ul>
+                {% for category, message in messages %}
+                <li class="{{ category }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% endwith %}
+            <form action="{{ url_for('upload_photo') }}" method="post" class="action" enctype="multipart/form-data">
+                <div class="profile-img-container">
+                    <!-- Display the uploaded image -->
+                    <img id="profilePic"
+                        src="{{ url_for('static', filename='uploads/' + (user.photo if user.photo else 'default.jpg')) }}"
+                        alt="Profile Picture">
+
+
+                    <label for="profilePicInput" class="custom-file-upload">
+                        Choose Profile Picture
+                    </label>
+                    <input type="file" id="profilePicInput" class="form-control" onchange="previewImage(event)"
+                        name="photo">
+
+
+                    <p id="fileNameDisplay" style="font-size: 14px; color: gray; margin-top: 5px;"></p>
+                </div>
+
+                <input type="submit" value="Upload Profile Picture" class="btn solid">
+            </form>
+
+
+
+            <form action="{{ url_for('edit_admin_profile') }}" method="post" class="action">
+                <label for="email">Email:</label>
+                <input type="email" name="email" value="{{ user.email if user.email else '' }}" class="form-control "
+                    readonly>
+                <br>
+
+
+                <label for="name">Name:</label>
+                <input type="text" name="name" value="{{ user.name if user.name else '' }}" placeholder="Name"
+                    class="form-control" required>
+                <br>
+
+
+                <label for="mobile_number">Mobile Number:</label>
+                <input type="text" name="mobile_number" value="{{ user.mobile_number if user.mobile_number else '' }}"
+                    placeholder="Mobile Number" class="form-control" required>
+                <br>
+
+                <label for="present_address">Present Address:</label>
+                <input type="text" name="present_address"
+                    value="{{ user.present_address if user.present_address else '' }}" placeholder="Present Address"
+                    class="form-control" required>
+                <br>
+
+                <label for="permanent_address">Permanent Address:</label>
+                <input type="text" name="permanent_address"
+                    value="{{ user.permanent_address if user.permanent_address else '' }}"
+                    placeholder="Permanent Address" class="form-control" required>
+                <br>
+
+                <label for="father_name">Father Name:</label>
+                <input type="text" name="father_name" value="{{ user.father_name if user.father_name else '' }}"
+                    placeholder="Father's Name" class="form-control" required>
+                <br>
+
+                <label for="mother_name">Mother Name:</label>
+                <input type="text" name="mother_name" value="{{ user.mother_name if user.mother_name else '' }}"
+                    placeholder="Mother's Name" class="form-control" required>
+                <br>
+
+                <label for="dob">Date of Birth:</label>
+                <input type="date" id="dob" name="dob" value="{{ user.dob if user.dob else '' }}" class="form-control"
+                    required>
+                <br>
+
+                <input type="submit" value="Update Information" class="btn solid">
+            </form>
+
+            <form action="{{ url_for('update_pass') }}" method="post" class="action">
+                <label for="OldPass">Old Password:</label>
+                <input type="password" name="OldPass" placeholder="Old Password" class="form-control" required>
+                <br>
+
+                <label for="NewPass">New Password:</label>
+                <input type="password" name="NewPass" placeholder="New Password" class="form-control" required>
+                <br>
+
+                <label for="ConfirmPass">Confirm Password:</label>
+                <input type="password" name="ConfirmPass" placeholder="Confirm Password" class="form-control" required>
+                <br>
+
+                <input type="submit" value="Update Password" class="btn solid">
+            </form>
+
+
+
+
+
+            <script>
+                function previewImage(event) {
+                    const file = event.target.files[0];
+
+                    
+                    if (file && file.size > 1048576) {
+                        alert("File is too large. Maximum size is 1MB.");
+                        event.target.value = '';  
+                        return;
+                    }
+
+                    
+                    var reader = new FileReader();
+                    reader.onload = function () {
+                        var output = document.getElementById('profilePic');
+                        output.src = reader.result;
+                    };
+                    reader.readAsDataURL(file);
+
+                    var fileNameDisplay = document.getElementById('fileNameDisplay');
+                    fileNameDisplay.textContent = "Selected File: " + file.name;
+                }
+            </script>
+
+
+
+        </main>
+
+    </div>
+
+    <div>
+    </div>
+
+</body>
+
+</html>

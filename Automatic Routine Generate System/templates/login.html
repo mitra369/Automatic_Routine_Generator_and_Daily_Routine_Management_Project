@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- <link rel="stylesheet" href="home.css"> -->
+  <title>Sign in & Sign up Form</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+
+</head>
+
+<body>
+  <div class="split left">
+    <div class="centered">
+      <h2>New Here.<br>Please resister.</h2>
+
+      <a href="{{url_for('student_register')}}">
+        <h3 class="nn">Student</h3>
+      </a>
+      <a href="{{url_for('teacher_register')}}">
+        <h3 class="nn">Teacher</h3>
+      </a>
+      <a href="{{url_for('staff_register')}}">
+        <h3 class="nn">Staff</h3>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="split right">
+    <div class="centered">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <ul>
+                        {% for category, message in messages %}
+                            <li class="{{ category }}">{{ message }}</li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            {% endwith %}
+      <form action="{{ url_for('login') }}" method="post" class="sign-in-form">
+        <h2 class="title">Sign in</h2>
+        <div >
+          <input class="fm" type="email" placeholder="Email" name="email" required />
+        </div>
+        <div >
+          <input class="fm" type="password" placeholder="Password" name="password" required />
+        </div>
+        <input type="submit" value="Login" class="btn solid" />
+        <br>
+        <br>
+        
+      </form>
+      <a href="{{url_for('forgot_password')}}" class="btn" class="forgot-password">Forgot Password?</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <h2>Edit Profile</h2>
+
+    <form method="POST" action="{{ url_for('edit_profile') }}">
+        <div>
+            <label for="name">Full Name</label>
+            <input type="text" name="name" id="name" class="form-control" value="{{ user.name }}" required>
+            <br><br>
+        </div>
+
+        <div>
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" class="form-control" value="{{ user.email }}" required>
+            <br><br>
+        </div>
+
+        <div>
+            <label for="department">Department</label>
+            <input type="text" name="department" id="department" class="form-control" value="{{ user.department }}">
+            <br><br>
+        </div>
+
+        <div>
+            <label for="session">Session</label>
+            <select class="form-control" name="session" id="session">
+                <option value="" disabled>Select Session</option>
+                {% for session in ["19-20", "20-21", "21-22", "22-23", "23-24"] %}
+                <option value="{{ session }}" {% if user.session == session %}selected{% endif %}>
+                    {{ session }}
+                </option>
+                {% endfor %}
+            </select>
+            <br><br>
+        </div>
+
+        <div>
+            <label for="mobile_number">Mobile Number</label>
+            <input type="text" name="mobile_number" id="mobile_number" class="form-control" value="{{ user.mobile_number }}">
+            <br><br>
+        </div>
+
+        <div>
+            <label for="roll_number">Roll Number</label>
+            <input type="text" name="roll_number" id="roll_number" class="form-control" value="{{ user.roll_number }}">
+            <br><br>
+        </div>
+
+        <div>
+            <label for="reg_no">Registration Number</label>
+            <input type="text" name="reg_no" id="reg_no" class="form-control" value="{{ user.reg_no }}">
+            <br><br>
+        </div>
+
+        <div>
+            <label for="father_name">Father's Name</label>
+            <input type="text" name="father_name" id="father_name" class="form-control" value="{{ user.father_name }}">
+            <br><br>
+        </div>
+
+        <div>
+            <label for="mother_name">Mother's Name</label>
+            <input type="text" name="mother_name" id="mother_name" class="form-control" value="{{ user.mother_name }}">
+            <br><br>
+        </div>
+
+        <div>
+            <label for="dob">Date of Birth</label>
+            <input type="date" name="dob" id="dob" class="form-control" value="{{ user.dob }}">
+            <br><br>
+        </div>
+
+        <div>
+            <label for="present_address">Present Address</label>
+            <input type="text" name="present_address" id="present_address" class="form-control" value="{{ user.present_address }}">
+            <br><br>
+        </div>
+
+        <div>
+            <label for="permanent_address">Permanent Address</label>
+            <input type="text" name="permanent_address" id="permanent_address" class="form-control" value="{{ user.permanent_address }}">
+            <br><br>
+        </div>
+
+        <button type="submit">Update Profile</button>
+        <a href="{{ url_for('dashboard') }}">Cancel</a>
+    </form>
+
+</body>
+</html>

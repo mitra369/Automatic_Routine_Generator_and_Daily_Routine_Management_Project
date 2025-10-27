@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+
+<body>
+  <div class="split left">
+    <div class="centered">
+      <h2>New Here.<br>Please resister.</h2>
+
+      <a href="{{url_for('student_register')}}">
+        <h3 class="nn">Student</h3>
+      </a>
+      <a href="{{url_for('teacher_register')}}">
+        <h3 class="nn">Teacher</h3>
+      </a>
+      <a href="{{url_for('staff_register')}}">
+        <h3 class="nn">Staff</h3>
+      </a>
+
+    </div>
+  </div>
+
+  <div class="split right">
+    <div class="centered">
+      <h2>Already Resistered.<br>Please Login Here.</h2>
+
+      <a href="{{ url_for('login')}}">
+        <h3 class="btn">Log in</h3>
+      </a>
+    </div>
+  </div>
+</body>
+
+</html>
